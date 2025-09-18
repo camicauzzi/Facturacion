@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="card">
+<div class="card-header"><h3 class="card-title">{{ titulo }}</h3></div>
+<div class="card-body">
+    <form method="post" id="factura-form">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.id_cliente.label }} 
+            {{ form.id_cliente(class="form-control") }}
+        </div>
+
+        <hr>
+        <h5>Productos</h5>
+        <div id="detalles-container">
+            {% for detalle in form.detalles %}
+            <div class="detalle-item mb-2 d-flex gap-2">
+                {{ detalle.id_producto(class="form-control") }}
+                {{ detalle.cantidad(class="form-control", placeholder="Cantidad") }}
+                <button type="button" class="btn btn-danger btn-sm remove-detalle">-</button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm" id="add-detalle">Agregar producto</button>
+        <small class="text-muted d-block mt-1">Máximo 10 productos por factura</small>
+
+        <hr>
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('facturas.listar') }}" class="btn btn-secondary">Volver</a>
+    </form>
+</div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const container = document.getElementById("detalles-container");
+    const addButton = document.getElementById("add-detalle");
+    const maxDetalles = 10;
+
+    function actualizarIndices() {
+        container.querySelectorAll(".detalle-item").forEach((item, index) => {
+            item.querySelectorAll("select, input").forEach(input => {
+                const name = input.name.split("-").slice(-2); // mantener "detalles-0-id_producto"
+                input.name = `detalles-${index}-${name[1]}`;
+                input.id = `detalles-${index}-${name[1]}`;
+            });
+        });
+    }
+
+    addButton.addEventListener("click", () => {
+        if(container.children.length >= maxDetalles) return alert("Se alcanzó el límite de 10 productos");
+        const template = container.children[0].cloneNode(true);
+        template.querySelectorAll("input, select").forEach(el => el.value = "");
+        container.appendChild(template);
+        actualizarIndices();
+        template.querySelector(".remove-detalle").addEventListener("click", e => {
+            e.target.parentElement.remove();
+            actualizarIndices();
+        });
+    });
+
+    document.querySelectorAll(".remove-detalle").forEach(btn => {
+        btn.addEventListener("click", e => {
+            e.target.parentElement.remove();
+            actualizarIndices();
+        });
+    });
+
+    // Validar al enviar
+    document.getElementById("factura-form").addEventListener("submit", e => {
+        if(container.children.length === 0){
+            e.preventDefault();
+            alert("Debe agregar al menos un producto");
+        }
+    });
+});
+</script>
+{% endblock %}

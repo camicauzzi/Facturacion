@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Facturas{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title">Facturas</h3>
+    <a href="{{ url_for('facturas.nuevo') }}" class="btn btn-sm btn-primary">
+      <i class="fas fa-plus"></i> Nueva Factura
+    </a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Fecha</th>
+          <th>Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in facturas %}
+        <tr>
+          <td>{{ f.id }}</td>
+          <td>{{ f.cliente.nombre }}</td>
+          <td>{{ f.fecha.strftime("%d/%m/%Y") }}</td>
+          <td>${{ "%.2f"|format(f.total) }}</td>
+          <td class="text-right">
+            <!-- 🟡 Tooltip en EDITAR -->
+            <a href="{{ url_for('facturas.editar', id=f.id) }}" class="btn btn-xs btn-warning" title="Editar">
+              <i class="fas fa-edit"></i>
+            </a>
+            <!-- 🟡 Tooltip en PDF -->
+            <a href="{{ url_for('facturas.factura_pdf', id=f.id) }}" class="btn btn-xs btn-info" target="_blank" title="Descargar PDF">
+              <i class="fas fa-file-pdf"></i>
+            </a>
+            <!-- 🟡 Tooltip en IMPRIMIR -->
+            <a href="{{ url_for('facturas.imprimir_factura', id=f.id) }}" class="btn btn-xs btn-success" title="Imprimir">
+              <i class="fas fa-print"></i>
+            </a>
+            <!-- 🟡 Tooltip en ELIMINAR -->
+            <form method="post" action="{{ url_for('facturas.eliminar', id=f.id) }}" style="display:inline" onsubmit="return confirm('¿Eliminar factura?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-xs btn-danger" title="Eliminar">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="card mt-4">
+  <div class="card-header"><h3 class="card-title">{{ titulo }}</h3></div>
+  <div class="card-body">
+    <form method="post">
+      {{ form.hidden_tag() }}
+
+      <div class="form-group mb-3">
+        {{ form.nombre.label }}
+        {{ form.nombre(class="form-control") }}
+        {% for error in form.nombre.errors %}
+          <small class="text-danger">{{ error }}</small>
+        {% endfor %}
+      </div>
+
+      <div class="form-group mb-3">
+        {{ form.direccion.label }}
+        {{ form.direccion(class="form-control") }}
+        {% for error in form.direccion.errors %}
+          <small class="text-danger">{{ error }}</small>
+        {% endfor %}
+      </div>
+
+      <div class="form-group mb-3">
+        {{ form.telefono.label }}
+        {{ form.telefono(class="form-control") }}
+        {% for error in form.telefono.errors %}
+          <small class="text-danger">{{ error }}</small>
+        {% endfor %}
+      </div>
+
+      <div class="form-group mb-3">
+        {{ form.email.label }}
+        {{ form.email(class="form-control") }}
+        {% for error in form.email.errors %}
+          <small class="text-danger">{{ error }}</small>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex justify-content-between">
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('clientes.listar') }}" class="btn btn-secondary">Volver</a>
+
+        {% if clientes %}
+        <!-- Botón de eliminar -->
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmEliminarModal">
+          Eliminar
+        </button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if clientes %}
+<!-- Modal de confirmación de eliminación -->
+<div class="modal fade" id="confirmEliminarModal" tabindex="-1" aria-labelledby="confirmEliminarLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmEliminarLabel">Confirmar eliminación</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body text-center">
+        ¿Desea eliminar este cliente?
+      </div>
+      <div class="modal-footer">
+        <form method="post" action="{{ url_for('clientes.eliminar', id=clientes.id) }}">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger">Eliminar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

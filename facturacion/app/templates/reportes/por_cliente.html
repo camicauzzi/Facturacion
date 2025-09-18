@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Reporte por Cliente{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Facturas por Cliente</h3></div>
+  <div class="card-body">
+    <form class="form-inline mb-3">
+      <select name="cliente_id" class="form-control mr-2">
+        <option value="">-- Seleccione --</option>
+        {% for c in clientes %}<option value="{{ c.id }}" {% if c.id == cliente_id %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary">Consultar</button>
+    </form>
+    <table class="table table-striped">
+      <thead><tr><th>#</th><th>Fecha</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for f in facturas %}
+        <tr><td>{{ f.id }}</td><td>{{ f.fecha.strftime('%Y-%m-%d') }}</td><td>${{ '%.2f'|format(f.total) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <h5>Total del cliente: ${{ '%.2f'|format(total) }}</h5>
+  </div>
+</div>
+{% endblock %}
+

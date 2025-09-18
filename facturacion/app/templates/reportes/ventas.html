@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Ventas por Período{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Ventas por Período</h3></div>
+  <div class="card-body">
+    <form class="form-inline mb-3">
+      <input type="date" name="desde" class="form-control mr-2" value="{{ desde }}">
+      <input type="date" name="hasta" class="form-control mr-2" value="{{ hasta }}">
+      <button class="btn btn-primary">Consultar</button>
+    </form>
+    <table class="table table-striped">
+      <thead><tr><th>#</th><th>Fecha</th><th>Cliente</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for f in facturas %}
+        <tr><td>{{ f.id }}</td><td>{{ f.fecha.strftime('%Y-%m-%d') }}</td><td>{{ f.cliente.nombre }}</td><td>${{ '%.2f'|format(f.total) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <h5>Total del período: ${{ '%.2f'|format(total) }}</h5>
+  </div>
+</div>
+{% endblock %}

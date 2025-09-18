@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Nueva Factura{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Emitir Factura</h3></div>
+  <div class="card-body">
+    <form method="post" id="frmFactura">
+      <div class="form-group">
+        <label>Cliente</label>
+        <select name="cliente" class="form-control" required>
+          <option value="">-- Seleccione --</option>
+          {% for c in clientes %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <table class="table" id="tbl">
+        <thead><tr><th>Producto</th><th>Precio</th><th>Cant.</th><th>Subtotal</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="mb-2">
+        <button type="button" class="btn btn-sm btn-secondary" id="addRow"><i class="fas fa-plus"></i> Agregar producto</button>
+      </div>
+      <input type="hidden" name="filas" id="filas" value="0">
+      <h4>Total: $<span id="tot">0.00</span></h4>
+      <button class="btn btn-primary">Confirmar</button>
+      <a href="{{ url_for('facturas.listar') }}" class="btn btn-secondary">Cancelar</a>
+    </form>
+  </div>
+</div>
+
+<script>
+const productos = {{ productos|tojson }};
+let idx = 0;
+function rowTemplate(i, selectedId=null, qty=1){
+  return `<tr data-i="${i}">
+    <td><select name="prod_${i}" class="form-control sel-prod" required>
+      <option value="">--Seleccione--</option>
+      ${productos.map(p=>`<option value="${p.id}" data-precio="${p.precio}" ${selectedId==p.id?'selected':''}>${p.descripcion}</option>`).join("")}
+    </select></td>
+    <td class="precio">0</td>
+    <td><input type="number" min="1" value="${qty}" name="cant_${i}" class="form-control form-control-sm cant"></td>
+    <td class="subtotal">0</td>
+    <td><button type="button" class="btn btn-xs btn-danger del"><i class="fas fa-trash"></i></button></td>
+  </tr>`;
+}
+function recalc(){
+  let total = 0;
+  $("#tbl tbody tr").each(function(){
+    const precio = parseFloat($(this).find(".sel-prod option:selected").data("precio")) || 0;
+    const cant = parseInt($(this).find(".cant").val()) || 0;
+    const sub = precio * cant;
+    $(this).find(".precio").text(precio.toFixed(2));
+    $(this).find(".subtotal").text(sub.toFixed(2));
+    total += sub;
+  });
+  $("#tot").text(total.toFixed(2));
+  $("#filas").val($("#tbl tbody tr").length);
+}
+$("#addRow").on("click", ()=>{
+  $("#tbl tbody").append(rowTemplate(idx++));
+  recalc();
+});
+$("#tbl").on("change keyup", ".sel-prod,.cant", recalc);
+$("#tbl").on("click", ".del", function(){ $(this).closest("tr").remove(); recalc(); });
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title">Clientes</h3>
+    <div class="d-flex align-items-center">
+      <form class="form-inline mr-2" method="get">
+        <input name="q" class="form-control form-control-sm mr-2" placeholder="Buscar" value="{{ q }}">
+      </form>
+      <a href="{{ url_for('clientes.nuevo') }}" class="btn btn-sm btn-primary" title="Nuevo Cliente">
+        <i class="fas fa-plus"></i> Nuevo Cliente
+      </a>
+      <!-- 🔥 Botón para imprimir todos los clientes -->
+      <a href="{{ url_for('clientes.clientes_pdf') }}" class="btn btn-sm btn-success ml-2" target="_blank" title="Imprimir Todos">
+        <i class="fas fa-print"></i> Imprimir
+      </a>
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Dirección</th>
+          <th>Teléfono</th>
+          <th>Email</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in clientes %}
+        <tr>
+          <td>{{ c.nombre }}</td>
+          <td>{{ c.direccion }}</td>
+          <td>{{ c.telefono }}</td>
+          <td>{{ c.email }}</td>
+          <td class="text-right">
+            <a href="{{ url_for('clientes.editar', id=c.id) }}" class="btn btn-xs btn-warning" title="Editar">
+              <i class="fas fa-edit"></i>
+            </a>
+            <form method="post" action="{{ url_for('clientes.eliminar', id=c.id) }}" style="display:inline" onsubmit="return confirm('¿Eliminar?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-xs btn-danger" title="Eliminar">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center">No hay clientes registrados.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

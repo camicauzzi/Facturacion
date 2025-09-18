@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Imprimir Factura</title>
+    <style>
+        body, html {
+            margin: 0;
+            height: 100%;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cargamos el PDF dentro de un iframe -->
+    <iframe id="pdfFrame" src="{{ url_for('facturas.factura_pdf', id=id) }}"></iframe>
+
+    <script>
+        // Espera un poco a que cargue el PDF y luego dispara la impresión
+        window.onload = function () {
+            setTimeout(() => {
+                window.print();
+            }, 1000); // espera 1 segundo para asegurar carga del PDF
+        };
+    </script>
+</body>
+</html>
